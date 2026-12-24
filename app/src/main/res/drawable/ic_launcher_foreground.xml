@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Логотип: белая гантеля по центру safe-зоны adaptive-иконки (холст 108x108) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M40,51 H68 V57 H40 Z
+                          M32,44 H40 V64 H32 Z
+                          M68,44 H76 V64 H68 Z
+                          M24,38 H32 V70 H24 Z
+                          M76,38 H84 V70 H76 Z" />
+</vector>

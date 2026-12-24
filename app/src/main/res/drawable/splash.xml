@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Стартовый экран: чёрный фон и иконка приложения по центру.
+     Показывается как windowBackground до первого кадра; MainActivity
+     снимает его после отрисовки, иначе он просвечивал бы при прозрачности темы. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@android:color/black" />
+    <item
+        android:drawable="@mipmap/ic_launcher"
+        android:gravity="center"
+        android:width="176dp"
+        android:height="176dp" />
+</layer-list>
