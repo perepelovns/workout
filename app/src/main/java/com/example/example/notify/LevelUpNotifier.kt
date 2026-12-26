@@ -8,7 +8,7 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.example.example.MainActivity
-import com.example.example.R
+import com.fitdev.workout.R
 
 /** Уведомление о повышении уровня: отдельный канал, чтобы не смешивать с напоминаниями. */
 object LevelUpNotifier {

@@ -103,7 +103,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.sp
-import com.example.example.R
+import com.fitdev.workout.R
 import androidx.core.content.ContextCompat
 import com.example.example.data.Achievement
 import com.example.example.data.DayStat

@@ -506,6 +506,7 @@ class TrackerRepository(context: Context) {
             runCatching { prefs.getInt(prefKey, 0) }.getOrNull()
         }
         when (stored) {
+            null -> emptyMap()
             is String -> try {
                 val obj = org.json.JSONObject(stored)
                 val names = obj.names() ?: org.json.JSONArray()

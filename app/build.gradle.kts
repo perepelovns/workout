@@ -5,11 +5,22 @@ plugins {
 }
 
 android {
-    namespace = "com.example.example"
+    namespace = "com.fitdev.workout"
     compileSdk = 36
 
+    signingConfigs {
+        create("release") {
+            storeFile = file("my-release-key.jks")
+            storePassword = "android123"
+            keyAlias = "my-key-alias"
+            keyPassword = "android123"
+            enableV3Signing = true
+            enableV4Signing = true
+        }
+    }
+
     defaultConfig {
-        applicationId = "com.example.example"
+        applicationId = "com.fitdev.workout"
         minSdk = 30
         targetSdk = 36
         versionCode = 1
@@ -22,6 +33,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
