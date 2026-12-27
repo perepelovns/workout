@@ -23,6 +23,9 @@ class TrackerRepository(context: Context) {
     private val appContext = context
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    /** Кэш разобранных записей по дням; инвалидируется единственной точкой записи логов. */
+    private val repsCache = HashMap<Int, Map<String, Int>>()
+
     /** Активная программа: недельный шаблон с коэффициентом или готовый список дней. */
     var program: TrainingProgram = loadProgram()
         private set
@@ -491,9 +494,6 @@ class TrackerRepository(context: Context) {
     /** Единая карта названий упражнений: программа приоритетнее сохранённых подписей. */
     fun exerciseTitleMap(): Map<String, String> =
         loggedExerciseTitles() + exercises().associate { it.key to it.title }
-
-    /** Кэш разобранных записей по дням; инвалидируется единственной точкой записи логов. */
-    private val repsCache = HashMap<Int, Map<String, Int>>()
 
     /** Повторения за день: ключ упражнения — количество. Старый упакованный int мигрирует. */
     fun repsForDay(dayNumber: Int): Map<String, Int> = repsCache.getOrPut(dayNumber) {
