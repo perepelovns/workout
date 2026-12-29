@@ -7,7 +7,8 @@ plugins {
 }
 
 // Учётки подписи читаются из gitignored-файла app/keystore.properties.
-// Если файла нет — release-сборка остаётся unsigned, debug-сборки не затрагиваются.
+// Если файла нет — используется fallback на жёстко заданный my-release-key.jks
+// (хранится в репозитории для возможности сборки release без локального конфига).
 val keystorePropsFile = rootProject.file("app/keystore.properties")
 val keystoreProps = Properties().apply {
     if (keystorePropsFile.exists()) {
@@ -24,9 +25,19 @@ android {
     compileSdk = 36
 
     signingConfigs {
-        // Конфиг создаётся только когда задан storeFile: полуписстый
-        // keystore.properties не должен ломать configuration phase — release
-        // просто остаётся unsigned, debug-сборки не затрагиваются.
+        // Приоритет: keystore.properties (локальный, gitignored), fallback — жёстко заданный
+        // локальный keystore для релиза. Это позволяет и хранить конфиг в VCS, и
+        // собирать release-версии без keystore.properties (unsigned).
+        if (keystoreProps.getProperty("storeFile").isNullOrEmpty()) {
+            // Fallback: жёстко заданный keystore из репозитория
+            create("release") {
+                storeFile = file("my-release-key.jks")
+                storePassword = "android123"
+                keyAlias = "my-key-alias"
+                keyPassword = "android123"
+            }
+        }
+        // Если keystore.properties задан, создаём release-конфиг из него
         keystoreProps.getProperty("storeFile")?.let { storeFilePath ->
             create("release") {
                 storeFile = rootProject.file(storeFilePath)
@@ -39,8 +50,6 @@ android {
                 keyPassword = requireNotNull(keystoreProps.getProperty("keyPassword")) {
                     "В app/keystore.properties отсутствует keyPassword"
                 }
-                // V3 (scheme v3.1) и V4 включены по умолчанию в AGP 8 — явные
-                // enableV3Signing/enableV4Signing устарели и не нужны.
             }
         }
     }
@@ -49,8 +58,8 @@ android {
         applicationId = "com.fitdev.workout"
         minSdk = 30
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -59,7 +68,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            // Подписываем только если конфиг реально создан (есть keystore.properties)
+            // Подписываем release-конфиг (из keystore.properties или fallback)
             signingConfigs.findByName("release")?.let { signingConfig = it }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
