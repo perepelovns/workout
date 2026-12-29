@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cat *)",
+      "Read(//home/sigma.sbrf.ru@23727724/Загрузки/132132312/skills/testing/testing-setup/**)",
+      "Bash(ls *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Agent(Explore)",
+      "Bash(./gradlew *)",
+      "Read(//home/sigma.sbrf.ru@23727724/Загрузки/132132312/skills/**)"
+    ]
+  },
+  "$version": 4
+}

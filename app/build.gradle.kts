@@ -1,21 +1,47 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
 }
 
+// Учётки подписи читаются из gitignored-файла app/keystore.properties.
+// Если файла нет — release-сборка остаётся unsigned, debug-сборки не затрагиваются.
+val keystorePropsFile = rootProject.file("app/keystore.properties")
+val keystoreProps = Properties().apply {
+    if (keystorePropsFile.exists()) {
+        keystorePropsFile.inputStream().use { load(it) }
+    }
+}
+
+// Robolectric распаковывает нативные библиотеки (Skia) в java.io.tmpdir, а /tmp на SberOS
+// смонтирован с noexec — туда .so не смаппится. Для тестового JVM tmpdir переезжает в build/.
+val robolectricTmp = layout.buildDirectory.dir("tmp-test").get().asFile
+
 android {
     namespace = "com.fitdev.workout"
     compileSdk = 36
 
     signingConfigs {
-        create("release") {
-            storeFile = file("my-release-key.jks")
-            storePassword = "android123"
-            keyAlias = "my-key-alias"
-            keyPassword = "android123"
-            enableV3Signing = true
-            enableV4Signing = true
+        // Конфиг создаётся только когда задан storeFile: полуписстый
+        // keystore.properties не должен ломать configuration phase — release
+        // просто остаётся unsigned, debug-сборки не затрагиваются.
+        keystoreProps.getProperty("storeFile")?.let { storeFilePath ->
+            create("release") {
+                storeFile = rootProject.file(storeFilePath)
+                storePassword = requireNotNull(keystoreProps.getProperty("storePassword")) {
+                    "В app/keystore.properties отсутствует storePassword"
+                }
+                keyAlias = requireNotNull(keystoreProps.getProperty("keyAlias")) {
+                    "В app/keystore.properties отсутствует keyAlias"
+                }
+                keyPassword = requireNotNull(keystoreProps.getProperty("keyPassword")) {
+                    "В app/keystore.properties отсутствует keyPassword"
+                }
+                // V3 (scheme v3.1) и V4 включены по умолчанию в AGP 8 — явные
+                // enableV3Signing/enableV4Signing устарели и не нужны.
+            }
         }
     }
 
@@ -33,7 +59,8 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("release")
+            // Подписываем только если конфиг реально создан (есть keystore.properties)
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -46,6 +73,25 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+
+    testOptions {
+        unitTests {
+            // Robolectric нужны реальные ресурсы приложения (манифест, темы)
+            isIncludeAndroidResources = true
+            all {
+                // Compose-рендеринг и sandbox'ы Robolectric не влезают в дефолтные 512m
+                it.maxHeapSize = "2g"
+                // Скриншот-тесты включаются только явно: -PcaptureScreenshots=true
+                it.systemProperty(
+                    "captureScreenshots",
+                    (project.findProperty("captureScreenshots") ?: "false").toString()
+                )
+                // обход noexec на /tmp: нативные библиотеки распаковываются в build/tmp-test
+                it.systemProperty("java.io.tmpdir", robolectricTmp.absolutePath)
+                it.doFirst { robolectricTmp.mkdirs() }
+            }
+        }
     }
 }
 
@@ -66,10 +112,20 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     testImplementation(libs.junit)
+    // Скриншот-тесты экранов на JVM (Robolectric + Compose UI test), см. ScreenShotsTest
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+// Run unit tests as part of check task
+tasks.named("check") {
+    dependsOn("testDebugUnitTest")
 }

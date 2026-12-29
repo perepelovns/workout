@@ -24,6 +24,62 @@
    "origin": "user",
    "currentVersionId": "v922b845c508abd06720016c4",
    "createdAt": "2026-12-24T22:57:56.329Z"
+  },
+  "fb0b050f374d33722d6a673e6": {
+   "fileId": "fb0b050f374d33722d6a673e6",
+   "rootFileId": "fb0b050f374d33722d6a673e6",
+   "fileRef": "/home/work/23727724@sigma.sbrf.ru/projects/android/workout/app/build/test-screenshots/home.png",
+   "origin": "user",
+   "currentVersionId": "v16f1dcdaf7e22db01da734af",
+   "createdAt": "2026-12-29T10:23:34.358Z"
+  },
+  "f78e82a5abac9024c60bdcaab": {
+   "fileId": "f78e82a5abac9024c60bdcaab",
+   "rootFileId": "f78e82a5abac9024c60bdcaab",
+   "fileRef": "/home/work/23727724@sigma.sbrf.ru/projects/android/workout/app/build/test-screenshots/workout.png",
+   "origin": "user",
+   "currentVersionId": "v7e0a9cb203bc5db8692486bf",
+   "createdAt": "2026-12-29T10:26:17.062Z"
+  },
+  "f6094ab486b611c2c7698b122": {
+   "fileId": "f6094ab486b611c2c7698b122",
+   "rootFileId": "f6094ab486b611c2c7698b122",
+   "fileRef": "/home/work/23727724@sigma.sbrf.ru/projects/android/workout/app/build/test-screenshots/profile.png",
+   "origin": "user",
+   "currentVersionId": "vad7f9c027a8ff8d08445cf85",
+   "createdAt": "2026-12-29T10:26:26.044Z"
+  },
+  "f0f12e2add312b93776215c6d": {
+   "fileId": "f0f12e2add312b93776215c6d",
+   "rootFileId": "f0f12e2add312b93776215c6d",
+   "fileRef": "/home/work/23727724@sigma.sbrf.ru/projects/android/workout/app/build/test-screenshots/gif-workout/05-finished.png",
+   "origin": "user",
+   "currentVersionId": "ve636c69a38fd22dca7249ba8",
+   "createdAt": "2026-12-29T10:26:46.138Z"
+  },
+  "f956c84f6065efe21508a2a5b": {
+   "fileId": "f956c84f6065efe21508a2a5b",
+   "rootFileId": "f956c84f6065efe21508a2a5b",
+   "fileRef": "/home/work/23727724@sigma.sbrf.ru/projects/android/workout/app/build/test-screenshots/achievements.png",
+   "origin": "user",
+   "currentVersionId": "vec94be1820f4f0ad265935c3",
+   "createdAt": "2026-12-29T10:26:46.161Z"
+  },
+  "f4f84377714d4f7da33aa17f8": {
+   "fileId": "f4f84377714d4f7da33aa17f8",
+   "rootFileId": "f4f84377714d4f7da33aa17f8",
+   "fileRef": "/home/work/23727724@sigma.sbrf.ru/projects/android/workout/app/build/test-screenshots/gif-workout/06-home-done.png",
+   "origin": "user",
+   "currentVersionId": "vd0be10776aa4df9fe9d98eaf",
+   "createdAt": "2026-12-29T10:27:43.079Z"
+  },
+  "f95d95299ff1872e8eb88378c": {
+   "fileId": "f95d95299ff1872e8eb88378c",
+   "rootFileId": "f95d95299ff1872e8eb88378c",
+   "fileRef": "/home/work/23727724@sigma.sbrf.ru/projects/android/workout/doc/Images/home.png",
+   "origin": "user",
+   "currentVersionId": "v31424264f2c159cbccea0e3f",
+   "createdAt": "2026-12-29T10:30:56.017Z"
   }
  },
  "versions": {
@@ -178,6 +234,196 @@
     "probeStatus": "partial"
    },
    "createdAt": "2026-12-24T22:59:36.206Z"
+  },
+  "vc653bee673aa1dd1e5805416": {
+   "fileVersionId": "vc653bee673aa1dd1e5805416",
+   "fileId": "fb0b050f374d33722d6a673e6",
+   "sha256": "ddaa97823dc63795d37cdbac768ac4d0e907421b61e6e1044c36e9c39b336a5b",
+   "mediaType": "image",
+   "metadata": {},
+   "sizeBytes": 132183,
+   "mimeType": "image/png",
+   "source": {
+    "protocol": "local",
+    "locator": "home.png"
+   },
+   "recognition": {
+    "ingestionConfigHash": "20ec8679559ba3d1bbcb7162ba2cc10b1f61777429883972b3834913961ff155",
+    "detectorVersion": "gigacode-static-image-sniff-and-decode/1",
+    "probeStatus": "partial"
+   },
+   "createdAt": "2026-12-29T10:23:34.358Z"
+  },
+  "v7e0a9cb203bc5db8692486bf": {
+   "fileVersionId": "v7e0a9cb203bc5db8692486bf",
+   "fileId": "f78e82a5abac9024c60bdcaab",
+   "sha256": "f810debe1da9802bf8bf53d5d496f7c12142f6c684551b35696e59fddfe3e4f8",
+   "mediaType": "image",
+   "metadata": {},
+   "sizeBytes": 75219,
+   "mimeType": "image/png",
+   "source": {
+    "protocol": "local",
+    "locator": "workout.png"
+   },
+   "recognition": {
+    "ingestionConfigHash": "20ec8679559ba3d1bbcb7162ba2cc10b1f61777429883972b3834913961ff155",
+    "detectorVersion": "gigacode-static-image-sniff-and-decode/1",
+    "probeStatus": "partial"
+   },
+   "createdAt": "2026-12-29T10:26:17.062Z"
+  },
+  "v16f1dcdaf7e22db01da734af": {
+   "fileVersionId": "v16f1dcdaf7e22db01da734af",
+   "fileId": "fb0b050f374d33722d6a673e6",
+   "sha256": "000220827cdcf54b336f05af1ac35b397f1eddcfc9f82ffe9a00cc016687bee9",
+   "mediaType": "image",
+   "metadata": {},
+   "sizeBytes": 158143,
+   "mimeType": "image/png",
+   "source": {
+    "protocol": "local",
+    "locator": "home.png"
+   },
+   "recognition": {
+    "ingestionConfigHash": "20ec8679559ba3d1bbcb7162ba2cc10b1f61777429883972b3834913961ff155",
+    "detectorVersion": "gigacode-static-image-sniff-and-decode/1",
+    "probeStatus": "partial"
+   },
+   "createdAt": "2026-12-29T10:26:17.097Z"
+  },
+  "vad7f9c027a8ff8d08445cf85": {
+   "fileVersionId": "vad7f9c027a8ff8d08445cf85",
+   "fileId": "f6094ab486b611c2c7698b122",
+   "sha256": "e8a76375bb3a1a733f7018d9149e8b79c808729968ad383584ae39fab9a132c7",
+   "mediaType": "image",
+   "metadata": {},
+   "sizeBytes": 244115,
+   "mimeType": "image/png",
+   "source": {
+    "protocol": "local",
+    "locator": "profile.png"
+   },
+   "recognition": {
+    "ingestionConfigHash": "20ec8679559ba3d1bbcb7162ba2cc10b1f61777429883972b3834913961ff155",
+    "detectorVersion": "gigacode-static-image-sniff-and-decode/1",
+    "probeStatus": "partial"
+   },
+   "createdAt": "2026-12-29T10:26:26.044Z"
+  },
+  "ve636c69a38fd22dca7249ba8": {
+   "fileVersionId": "ve636c69a38fd22dca7249ba8",
+   "fileId": "f0f12e2add312b93776215c6d",
+   "sha256": "cb1cfc919d94fb6eef1022a4f7eaaed0ab46f8bf1d9105022096c79817f09364",
+   "mediaType": "image",
+   "metadata": {},
+   "sizeBytes": 57167,
+   "mimeType": "image/png",
+   "source": {
+    "protocol": "local",
+    "locator": "05-finished.png"
+   },
+   "recognition": {
+    "ingestionConfigHash": "20ec8679559ba3d1bbcb7162ba2cc10b1f61777429883972b3834913961ff155",
+    "detectorVersion": "gigacode-static-image-sniff-and-decode/1",
+    "probeStatus": "partial"
+   },
+   "createdAt": "2026-12-29T10:26:46.138Z"
+  },
+  "ve562093f15167066b3d7b8bd": {
+   "fileVersionId": "ve562093f15167066b3d7b8bd",
+   "fileId": "f956c84f6065efe21508a2a5b",
+   "sha256": "b4e7770369817d9a8cc5a51daf81636e7c73f1b4d45af0280ac3e13f8ca8bb88",
+   "mediaType": "image",
+   "metadata": {},
+   "sizeBytes": 203008,
+   "mimeType": "image/png",
+   "source": {
+    "protocol": "local",
+    "locator": "achievements.png"
+   },
+   "recognition": {
+    "ingestionConfigHash": "20ec8679559ba3d1bbcb7162ba2cc10b1f61777429883972b3834913961ff155",
+    "detectorVersion": "gigacode-static-image-sniff-and-decode/1",
+    "probeStatus": "partial"
+   },
+   "createdAt": "2026-12-29T10:26:46.161Z"
+  },
+  "va8c0bd36c558cf66cc60ebb1": {
+   "fileVersionId": "va8c0bd36c558cf66cc60ebb1",
+   "fileId": "f4f84377714d4f7da33aa17f8",
+   "sha256": "cb1cfc919d94fb6eef1022a4f7eaaed0ab46f8bf1d9105022096c79817f09364",
+   "mediaType": "image",
+   "metadata": {},
+   "sizeBytes": 57167,
+   "mimeType": "image/png",
+   "source": {
+    "protocol": "local",
+    "locator": "06-home-done.png"
+   },
+   "recognition": {
+    "ingestionConfigHash": "20ec8679559ba3d1bbcb7162ba2cc10b1f61777429883972b3834913961ff155",
+    "detectorVersion": "gigacode-static-image-sniff-and-decode/1",
+    "probeStatus": "partial"
+   },
+   "createdAt": "2026-12-29T10:27:43.079Z"
+  },
+  "vec94be1820f4f0ad265935c3": {
+   "fileVersionId": "vec94be1820f4f0ad265935c3",
+   "fileId": "f956c84f6065efe21508a2a5b",
+   "sha256": "fa18fdabd4306b1d9ad6e6746f264aae801a7899a6faa4260340780a41ecac0e",
+   "mediaType": "image",
+   "metadata": {},
+   "sizeBytes": 263283,
+   "mimeType": "image/png",
+   "source": {
+    "protocol": "local",
+    "locator": "achievements.png"
+   },
+   "recognition": {
+    "ingestionConfigHash": "20ec8679559ba3d1bbcb7162ba2cc10b1f61777429883972b3834913961ff155",
+    "detectorVersion": "gigacode-static-image-sniff-and-decode/1",
+    "probeStatus": "partial"
+   },
+   "createdAt": "2026-12-29T10:27:55.694Z"
+  },
+  "vd0be10776aa4df9fe9d98eaf": {
+   "fileVersionId": "vd0be10776aa4df9fe9d98eaf",
+   "fileId": "f4f84377714d4f7da33aa17f8",
+   "sha256": "1e60c2bcc3541b48c174fc5764ff16778fc1212a85a0d4dfd9912c37b2519100",
+   "mediaType": "image",
+   "metadata": {},
+   "sizeBytes": 164293,
+   "mimeType": "image/png",
+   "source": {
+    "protocol": "local",
+    "locator": "06-home-done.png"
+   },
+   "recognition": {
+    "ingestionConfigHash": "20ec8679559ba3d1bbcb7162ba2cc10b1f61777429883972b3834913961ff155",
+    "detectorVersion": "gigacode-static-image-sniff-and-decode/1",
+    "probeStatus": "partial"
+   },
+   "createdAt": "2026-12-29T10:27:55.725Z"
+  },
+  "v31424264f2c159cbccea0e3f": {
+   "fileVersionId": "v31424264f2c159cbccea0e3f",
+   "fileId": "f95d95299ff1872e8eb88378c",
+   "sha256": "197e1a828a3025b833012b5c3b331f77455cf9ba80d3f24c29d1e38d168ddabd",
+   "mediaType": "image",
+   "metadata": {},
+   "sizeBytes": 158133,
+   "mimeType": "image/png",
+   "source": {
+    "protocol": "local",
+    "locator": "home.png"
+   },
+   "recognition": {
+    "ingestionConfigHash": "20ec8679559ba3d1bbcb7162ba2cc10b1f61777429883972b3834913961ff155",
+    "detectorVersion": "gigacode-static-image-sniff-and-decode/1",
+    "probeStatus": "partial"
+   },
+   "createdAt": "2026-12-29T10:30:56.017Z"
   }
  },
  "executions": {},
