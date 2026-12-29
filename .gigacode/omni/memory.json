@@ -1,0 +1,185 @@
+{
+ "schemaVersion": 1,
+ "files": {
+  "fc8ff44f3451a102ba195e71a": {
+   "fileId": "fc8ff44f3451a102ba195e71a",
+   "rootFileId": "fc8ff44f3451a102ba195e71a",
+   "fileRef": "/home/some1/Документы/my/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+   "origin": "user",
+   "currentVersionId": "vaeeaaa66f0fc4a927df3e949",
+   "createdAt": "2026-12-24T22:55:21.326Z"
+  },
+  "f16b05df406499f247edacd43": {
+   "fileId": "f16b05df406499f247edacd43",
+   "rootFileId": "f16b05df406499f247edacd43",
+   "fileRef": "/home/some1/Документы/my/app/src/main/res/mipmap-xxxhdpi/ic_launcher_store.png",
+   "origin": "user",
+   "currentVersionId": "v995cf4dd58117cab79636a71",
+   "createdAt": "2026-12-24T22:56:02.889Z"
+  },
+  "f6e55120d2a670f7a57ed175f": {
+   "fileId": "f6e55120d2a670f7a57ed175f",
+   "rootFileId": "f6e55120d2a670f7a57ed175f",
+   "fileRef": "/home/some1/Документы/my/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round_preview.png",
+   "origin": "user",
+   "currentVersionId": "v922b845c508abd06720016c4",
+   "createdAt": "2026-12-24T22:57:56.329Z"
+  }
+ },
+ "versions": {
+  "vaeeaaa66f0fc4a927df3e949": {
+   "fileVersionId": "vaeeaaa66f0fc4a927df3e949",
+   "fileId": "fc8ff44f3451a102ba195e71a",
+   "sha256": "5d17b515bf74feedfad5c2570738602a2a3b0c1479a03aadb4d777cce72e3813",
+   "mediaType": "image",
+   "metadata": {},
+   "sizeBytes": 775,
+   "mimeType": "image/png",
+   "source": {
+    "protocol": "local",
+    "locator": "ic_launcher.png"
+   },
+   "recognition": {
+    "ingestionConfigHash": "20ec8679559ba3d1bbcb7162ba2cc10b1f61777429883972b3834913961ff155",
+    "detectorVersion": "gigacode-static-image-sniff-and-decode/1",
+    "probeStatus": "partial"
+   },
+   "createdAt": "2026-12-24T22:55:21.326Z"
+  },
+  "v6e0a079b86edd3ab182a0f4e": {
+   "fileVersionId": "v6e0a079b86edd3ab182a0f4e",
+   "fileId": "f16b05df406499f247edacd43",
+   "sha256": "19e25a6f2e7dae7369b2d49646bf6fcd6519cccf54245713291754f20befa000",
+   "mediaType": "image",
+   "metadata": {},
+   "sizeBytes": 2499,
+   "mimeType": "image/png",
+   "source": {
+    "protocol": "local",
+    "locator": "ic_launcher_store.png"
+   },
+   "recognition": {
+    "ingestionConfigHash": "20ec8679559ba3d1bbcb7162ba2cc10b1f61777429883972b3834913961ff155",
+    "detectorVersion": "gigacode-static-image-sniff-and-decode/1",
+    "probeStatus": "partial"
+   },
+   "createdAt": "2026-12-24T22:56:02.889Z"
+  },
+  "v517d47a08f29f77ee8530bc0": {
+   "fileVersionId": "v517d47a08f29f77ee8530bc0",
+   "fileId": "f16b05df406499f247edacd43",
+   "sha256": "95f1d8916bfd51a31081a8589240487e2032037754d4da00183310f6bb7c4186",
+   "mediaType": "image",
+   "metadata": {},
+   "sizeBytes": 2446,
+   "mimeType": "image/png",
+   "source": {
+    "protocol": "local",
+    "locator": "ic_launcher_store.png"
+   },
+   "recognition": {
+    "ingestionConfigHash": "20ec8679559ba3d1bbcb7162ba2cc10b1f61777429883972b3834913961ff155",
+    "detectorVersion": "gigacode-static-image-sniff-and-decode/1",
+    "probeStatus": "partial"
+   },
+   "createdAt": "2026-12-24T22:56:18.405Z"
+  },
+  "v1ab08459d2a10ae3b9355496": {
+   "fileVersionId": "v1ab08459d2a10ae3b9355496",
+   "fileId": "f16b05df406499f247edacd43",
+   "sha256": "b0094646821231642dfa9f34580d22f24b8d55c515d25799a89ebb63f959fea4",
+   "mediaType": "image",
+   "metadata": {},
+   "sizeBytes": 2867,
+   "mimeType": "image/png",
+   "source": {
+    "protocol": "local",
+    "locator": "ic_launcher_store.png"
+   },
+   "recognition": {
+    "ingestionConfigHash": "20ec8679559ba3d1bbcb7162ba2cc10b1f61777429883972b3834913961ff155",
+    "detectorVersion": "gigacode-static-image-sniff-and-decode/1",
+    "probeStatus": "partial"
+   },
+   "createdAt": "2026-12-24T22:56:24.906Z"
+  },
+  "vdcc823cac2c723c286ffac8a": {
+   "fileVersionId": "vdcc823cac2c723c286ffac8a",
+   "fileId": "f16b05df406499f247edacd43",
+   "sha256": "91d3c87cc3bcb26a0d38cfb828ca34e1c9f6c7dc1d74a5a894d49eba2412e579",
+   "mediaType": "image",
+   "metadata": {},
+   "sizeBytes": 2737,
+   "mimeType": "image/png",
+   "source": {
+    "protocol": "local",
+    "locator": "ic_launcher_store.png"
+   },
+   "recognition": {
+    "ingestionConfigHash": "20ec8679559ba3d1bbcb7162ba2cc10b1f61777429883972b3834913961ff155",
+    "detectorVersion": "gigacode-static-image-sniff-and-decode/1",
+    "probeStatus": "partial"
+   },
+   "createdAt": "2026-12-24T22:57:51.695Z"
+  },
+  "v5a025529b5d5460f603f9d87": {
+   "fileVersionId": "v5a025529b5d5460f603f9d87",
+   "fileId": "f6e55120d2a670f7a57ed175f",
+   "sha256": "39283ee4a2052a351711aa1cbe71bde3b14a4bba7bfc54c26b02f58e899f28b3",
+   "mediaType": "image",
+   "metadata": {},
+   "sizeBytes": 4778,
+   "mimeType": "image/png",
+   "source": {
+    "protocol": "local",
+    "locator": "ic_launcher_round_preview.png"
+   },
+   "recognition": {
+    "ingestionConfigHash": "20ec8679559ba3d1bbcb7162ba2cc10b1f61777429883972b3834913961ff155",
+    "detectorVersion": "gigacode-static-image-sniff-and-decode/1",
+    "probeStatus": "partial"
+   },
+   "createdAt": "2026-12-24T22:57:56.329Z"
+  },
+  "v995cf4dd58117cab79636a71": {
+   "fileVersionId": "v995cf4dd58117cab79636a71",
+   "fileId": "f16b05df406499f247edacd43",
+   "sha256": "d6825ed0fd9b6b220b121fa5e75e077ae1ce0d341b6fd68ad037001a5ebefb1e",
+   "mediaType": "image",
+   "metadata": {},
+   "sizeBytes": 2734,
+   "mimeType": "image/png",
+   "source": {
+    "protocol": "local",
+    "locator": "ic_launcher_store.png"
+   },
+   "recognition": {
+    "ingestionConfigHash": "20ec8679559ba3d1bbcb7162ba2cc10b1f61777429883972b3834913961ff155",
+    "detectorVersion": "gigacode-static-image-sniff-and-decode/1",
+    "probeStatus": "partial"
+   },
+   "createdAt": "2026-12-24T22:59:36.198Z"
+  },
+  "v922b845c508abd06720016c4": {
+   "fileVersionId": "v922b845c508abd06720016c4",
+   "fileId": "f6e55120d2a670f7a57ed175f",
+   "sha256": "7c52aa70c2a6b8ac175060e74c64a34b15e70dd4e08ce2f097254c76b9fb37ef",
+   "mediaType": "image",
+   "metadata": {},
+   "sizeBytes": 4762,
+   "mimeType": "image/png",
+   "source": {
+    "protocol": "local",
+    "locator": "ic_launcher_round_preview.png"
+   },
+   "recognition": {
+    "ingestionConfigHash": "20ec8679559ba3d1bbcb7162ba2cc10b1f61777429883972b3834913961ff155",
+    "detectorVersion": "gigacode-static-image-sniff-and-decode/1",
+    "probeStatus": "partial"
+   },
+   "createdAt": "2026-12-24T22:59:36.206Z"
+  }
+ },
+ "executions": {},
+ "entries": {}
+}

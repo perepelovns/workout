@@ -1,0 +1,13 @@
+{
+  "progression": 1.0,
+  "weeklyAdd": 1,
+  "week": [
+    { "type": "workout", "exercise": "pull_ups", "sets": [2, 2, 1] },
+    { "type": "workout", "exercise": "push_ups", "sets": [7, 6, 5] },
+    { "type": "workout", "exercise": "pull_ups", "sets": [2, 2, 1] },
+    { "type": "workout", "exercise": "push_ups", "sets": [7, 6, 5] },
+    { "type": "workout", "exercise": "pull_ups", "sets": [2, 2, 1] },
+    { "type": "workout", "exercise": "push_ups", "sets": [7, 6, 5] },
+    { "type": "rest" }
+  ]
+}
