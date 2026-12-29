@@ -221,7 +221,8 @@ fun TrackerApp(repository: TrackerRepository) {
                         lvlupMark = repository.lvlupMark
                         screen = Screen.HOME
                     },
-                    modifier = Modifier.padding(innerPadding)
+                    modifier = Modifier,
+                    innerPadding = innerPadding
                 )
             }
 
@@ -241,7 +242,8 @@ fun TrackerApp(repository: TrackerRepository) {
                         lvlupMark = repository.lvlupMark
                         screen = Screen.HOME
                     },
-                    modifier = Modifier.padding(innerPadding)
+                    modifier = Modifier,
+                    innerPadding = innerPadding
                 )
             }
 
@@ -249,7 +251,8 @@ fun TrackerApp(repository: TrackerRepository) {
                 FullStatsScreen(
                     repository = repository,
                     onBack = { screen = Screen.PROFILE },
-                    modifier = Modifier.padding(innerPadding)
+                    modifier = Modifier,
+                    innerPadding = innerPadding
                 )
             }
 
@@ -262,7 +265,8 @@ fun TrackerApp(repository: TrackerRepository) {
                         programStamp++
                         screen = Screen.PROFILE
                     },
-                    modifier = Modifier.padding(innerPadding)
+                    modifier = Modifier,
+                    innerPadding = innerPadding
                 )
             }
 
@@ -272,7 +276,8 @@ fun TrackerApp(repository: TrackerRepository) {
                     initialDark = darkTheme,
                     onBack = { screen = Screen.PROFILE },
                     onChanged = { customization = repository.themeCustomization() },
-                    modifier = Modifier.padding(innerPadding)
+                    modifier = Modifier,
+                    innerPadding = innerPadding
                 )
             }
         }
