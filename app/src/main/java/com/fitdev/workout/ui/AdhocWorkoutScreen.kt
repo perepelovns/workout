@@ -5,10 +5,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -37,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -58,7 +62,10 @@ fun AdhocWorkoutScreen(
     onBack: () -> Unit,
     onComplete: (entries: List<Pair<ExerciseDef, Int>>) -> Unit,
     modifier: Modifier = Modifier,
+    innerPadding: PaddingValues = PaddingValues(0.dp),
 ) {
+    // Направление раскладки — для корректных левого/правого инсетов в ландшафте
+    val layoutDir = LocalLayoutDirection.current
     // Выбранные упражнения: из программы и кастомные из «Другого».
     val selected = remember { mutableStateListOf<ExerciseDef>() }
     // Повторы в подходах на упражнение («3,1» = два подхода: 3 и 1), ключ — exercise.key.
@@ -85,11 +92,25 @@ fun AdhocWorkoutScreen(
 
     BackHandler(enabled = !showOtherDialog && renameTarget == null) { onBack() }
 
-    Column(modifier = modifier.fillMaxSize()) {
+    Column(
+        modifier = modifier
+            // Горизонтальные инсеты (ландшафт с вырезом) — на уровне root, шапка и тело получают их автоматически
+            .padding(
+                start = innerPadding.calculateLeftPadding(layoutDir),
+                end = innerPadding.calculateRightPadding(layoutDir)
+            )
+            .fillMaxSize()
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                // Верхний инсет на шапке: фиксированная шапка остаётся под статус-баром
+                .padding(
+                    start = 8.dp,
+                    end = 8.dp,
+                    top = 8.dp + innerPadding.calculateTopPadding(),
+                    bottom = 8.dp
+                ),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
@@ -108,6 +129,8 @@ fun AdhocWorkoutScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                // IME-инсеты: поля ввода не уезжают под клавиатуру (edge-to-edge)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -223,6 +246,9 @@ fun AdhocWorkoutScreen(
                     fontWeight = FontWeight.Bold
                 )
             }
+
+            // Прокручиваемый «хвост»: контент уходит под нижнюю панель, но последний элемент поднимается выше неё
+            Spacer(Modifier.height(innerPadding.calculateBottomPadding()))
         }
     }
 

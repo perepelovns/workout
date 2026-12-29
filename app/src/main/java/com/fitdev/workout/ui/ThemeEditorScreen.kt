@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -54,6 +55,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fitdev.workout.data.ThemeCustomization
@@ -77,7 +79,10 @@ fun ThemeEditorScreen(
     onBack: () -> Unit,
     onChanged: () -> Unit,
     modifier: Modifier = Modifier,
+    innerPadding: PaddingValues = PaddingValues(0.dp),
 ) {
+    // Направление раскладки — для корректных левого/правого инсетов в ландшафте
+    val layoutDir = LocalLayoutDirection.current
     var editingDark by remember { mutableStateOf(initialDark) }
     var pickerRole by remember { mutableStateOf<ThemeRole?>(null) }
 
@@ -93,11 +98,19 @@ fun ThemeEditorScreen(
 
     Column(
         modifier = modifier
+            // Горизонтальные инсеты (ландшафт с вырезом) — на уровне root
+            .padding(
+                start = innerPadding.calculateLeftPadding(layoutDir),
+                end = innerPadding.calculateRightPadding(layoutDir)
+            )
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // Верхний инсет первым ребёнком: при покое шапка под статус-баром, при скролле уезжает под него
+        Spacer(Modifier.height(innerPadding.calculateTopPadding()))
+
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
@@ -207,6 +220,9 @@ fun ThemeEditorScreen(
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
+
+        // Прокручиваемый «хвост»: контент уходит под нижнюю панель, но последний элемент поднимается выше неё
+        Spacer(Modifier.height(innerPadding.calculateBottomPadding()))
     }
 
     pickerRole?.let { role ->

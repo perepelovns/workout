@@ -3,17 +3,19 @@ package com.fitdev.workout.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,6 +34,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusEvent
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fitdev.workout.data.ExerciseDef
@@ -41,6 +45,8 @@ import com.fitdev.workout.data.MAX_WORKOUT_REPS
 import com.fitdev.workout.data.ProgramDay
 import com.fitdev.workout.data.TrainingProgram
 import com.fitdev.workout.data.TrackerRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Карточка дня недели для редактора. */
 private data class CardDay(
@@ -75,6 +81,22 @@ private fun setsOf(text: String): List<Int>? {
     return sets
 }
 
+/** Пусто → 1.0; иначе число > 0 (запятая или точка как разделитель). */
+private fun parseProgression(text: String): Double? {
+    val trimmed = text.trim().replace(',', '.')
+    if (trimmed.isEmpty()) return 1.0
+    val value = trimmed.toDoubleOrNull() ?: return null
+    return value.takeIf { it > 0.0 && it <= 10.0 }
+}
+
+/** Пусто → 0 (без аддитивного роста); иначе целое от 0 до максимального числа подходов. */
+private fun parseWeeklyAdd(text: String): Int? {
+    val trimmed = text.trim()
+    if (trimmed.isEmpty()) return 0
+    val value = trimmed.toIntOrNull() ?: return null
+    return value.takeIf { it in 0..MAX_WORKOUT_REPS }
+}
+
 /**
  * Редактор программы: ровно 7 карточек по дням недели + коэффициент усложнения
  * от недели к неделе, либо импорт готовой JSON-программы на n дней.
@@ -85,7 +107,10 @@ fun ProgramEditorScreen(
     repository: TrackerRepository,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    innerPadding: PaddingValues = PaddingValues(0.dp),
 ) {
+    // Направление раскладки — для корректных левого/правого инсетов в ландшафте
+    val layoutDir = LocalLayoutDirection.current
     var cards by remember {
         mutableStateOf(
             List(7) { index ->
@@ -96,38 +121,26 @@ fun ProgramEditorScreen(
             }
         )
     }
-    var progressionText by remember {
-        mutableStateOf(
-            repository.program.progression
-                .takeIf { it != 1.0 }
-                ?.toString()
-                ?: ""
-        )
-    }
-    var weeklyAddText by remember {
-        mutableStateOf(
-            repository.program.weeklyAdd
-                .takeIf { it != 0 }
-                ?.toString()
-                ?: ""
-        )
-    }
+    val progressionInput = rememberPrefilledInput(
+        repository.program.progression.takeIf { it != 1.0 }?.toString() ?: ""
+    )
+    val weeklyAddInput = rememberPrefilledInput(
+        repository.program.weeklyAdd.takeIf { it != 0 }?.toString() ?: ""
+    )
     var error by remember { mutableStateOf<String?>(null) }
     // Действие, ждущее подтверждения сброса статистики
     var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     // Выход с несохранёнными правками ждёт подтверждения
     var pendingExit by remember { mutableStateOf(false) }
     var showImport by remember { mutableStateOf(false) }
-    var importText by remember { mutableStateOf("") }
-    var importError by remember { mutableStateOf<String?>(null) }
     var showExport by remember { mutableStateOf(false) }
 
     fun snapshot(cards: List<CardDay>, progression: String, weeklyAdd: String): String =
         cards.joinToString("|") { "${it.isRest};${it.title};${it.setsText}" } +
             "#" + progression + "%" + weeklyAdd
 
-    val initialSnapshot = remember { snapshot(cards, progressionText, weeklyAddText) }
-    val isDirty = snapshot(cards, progressionText, weeklyAddText) != initialSnapshot
+    val initialSnapshot = remember { snapshot(cards, progressionInput.text, weeklyAddInput.text) }
+    val isDirty = snapshot(cards, progressionInput.text, weeklyAddInput.text) != initialSnapshot
 
     fun setCard(index: Int, day: CardDay) {
         cards = cards.toMutableList().also { it[index] = day }
@@ -146,11 +159,25 @@ fun ProgramEditorScreen(
         }
     }
 
-    Column(modifier = modifier.fillMaxSize()) {
+    Column(
+        modifier = modifier
+            // Горизонтальные инсеты (ландшафт с вырезом) — на уровне root, шапка и тело получают их автоматически
+            .padding(
+                start = innerPadding.calculateLeftPadding(layoutDir),
+                end = innerPadding.calculateRightPadding(layoutDir)
+            )
+            .fillMaxSize()
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                // Верхний инсет на шапке: фиксированная шапка остаётся под статус-баром
+                .padding(
+                    start = 8.dp,
+                    end = 8.dp,
+                    top = 8.dp + innerPadding.calculateTopPadding(),
+                    bottom = 8.dp
+                ),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = {
@@ -178,6 +205,8 @@ fun ProgramEditorScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                // IME-инсеты: поля ввода не уезжают под клавиатуру (edge-to-edge)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -195,107 +224,20 @@ fun ProgramEditorScreen(
 
             WEEKDAY_NAMES.forEachIndexed { index, name ->
                 val day = cards[index]
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                    )
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = name,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.weight(1f)
-                            )
-                            FilterChip(
-                                selected = day.isRest,
-                                onClick = { setCard(index, day.copy(isRest = !day.isRest)) },
-                                label = { Text("Отдых") }
-                            )
-                        }
-                        if (!day.isRest) {
-                            OutlinedTextField(
-                                value = day.title,
-                                onValueChange = { value ->
-                                    setCard(index, day.copy(title = value.take(MAX_EXERCISE_TITLE)))
-                                },
-                                label = { Text("Упражнение (например: Пресс, Бег)") },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            OutlinedTextField(
-                                value = day.setsText,
-                                onValueChange = { value -> setCard(index, day.copy(setsText = value)) },
-                                label = { Text("Подходы через запятую") },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-                    }
-                }
+                ProgramDayCard(
+                    name = name,
+                    day = day,
+                    onRestToggle = { setCard(index, day.copy(isRest = !day.isRest)) },
+                    onTitleChange = { value -> setCard(index, day.copy(title = value.take(MAX_EXERCISE_TITLE))) },
+                    onSetsChange = { value -> setCard(index, day.copy(setsText = value)) }
+                )
             }
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                )
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = "Усложнение от недели к неделе",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    OutlinedTextField(
-                        value = progressionText,
-                        onValueChange = { value ->
-                            progressionText = value.filter { ch -> ch.isDigit() || ch == ',' || ch == '.' }
-                            error = null
-                        },
-                        label = { Text("Коэффициент (например: 1.05)") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Text(
-                        text = "Объём каждой недели умножается на коэффициент: 1.05 → неделя 2 = +5%, " +
-                            "неделя 3 = +10%. Пусто или 1.0 — без роста.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    OutlinedTextField(
-                        value = weeklyAddText,
-                        onValueChange = { value ->
-                            weeklyAddText = value.filter { ch -> ch.isDigit() }
-                            error = null
-                        },
-                        label = { Text("Повторов к сумме дня каждую неделю (например: 1)") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Text(
-                        text = "Прибавка к сумме всех подходов тренировочного дня со второй недели: " +
-                            "+1 → неделя 2 [7, 6, 5] → [8, 6, 5], неделя 3 → [8, 7, 5]. " +
-                            "Прибавка раскладывается по подходам поровну по кругу. Пусто или 0 — без роста.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
+            ProgressionCard(
+                progressionInput = progressionInput,
+                weeklyAddInput = weeklyAddInput,
+                onInputChanged = { error = null }
+            )
 
             if (error != null) {
                 Text(
@@ -311,8 +253,8 @@ fun ProgramEditorScreen(
                     val badSets = cards.indices.any { index ->
                         !cards[index].isRest && setsOf(cards[index].setsText) == null
                     }
-                    val progression = parseProgression(progressionText)
-                    val weeklyAdd = parseWeeklyAdd(weeklyAddText)
+                    val progression = parseProgression(progressionInput.text)
+                    val weeklyAdd = parseWeeklyAdd(weeklyAddInput.text)
                     when {
                         badTitle -> error = "У каждого тренировочного дня должно быть название упражнения"
                         badSets -> error =
@@ -342,10 +284,7 @@ fun ProgramEditorScreen(
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
             TextButton(
-                onClick = {
-                    showImport = true
-                    importError = null
-                },
+                onClick = { showImport = true },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Загрузить программу из JSON")
@@ -374,6 +313,9 @@ fun ProgramEditorScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+
+            // Прокручиваемый «хвост»: контент уходит под нижнюю панель, но последний элемент поднимается выше неё
+            Spacer(Modifier.height(innerPadding.calculateBottomPadding()))
         }
     }
 
@@ -382,45 +324,32 @@ fun ProgramEditorScreen(
     }
 
     if (pendingExit) {
-        AlertDialog(
-            onDismissRequest = { pendingExit = false },
-            title = { Text("Правки не сохранены") },
-            text = {
-                Text("Если выйти сейчас, изменения программы будут удалены. Сохранить неделю перед выходом?")
+        ConfirmDialog(
+            title = "Правки не сохранены",
+            text = "Если выйти сейчас, изменения программы будут удалены. Сохранить неделю перед выходом?",
+            confirmLabel = "Остаться",
+            onConfirm = { pendingExit = false },
+            onDismiss = {
+                pendingExit = false
+                onBack()
             },
-            confirmButton = {
-                TextButton(onClick = { pendingExit = false }) { Text("Остаться") }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    pendingExit = false
-                    onBack()
-                }) {
-                    Text("Выйти без сохранения", color = MaterialTheme.colorScheme.error)
-                }
-            }
+            onRequestDismiss = { pendingExit = false },
+            dismissLabel = "Выйти без сохранения",
+            dismissError = true
         )
     }
 
     if (pendingAction != null) {
         val action = pendingAction
-        AlertDialog(
-            onDismissRequest = { pendingAction = null },
-            title = { Text("Сбросить статистику?") },
-            text = {
-                Text("Изменение программы сбросит всю статистику тренировок и максимумы удалённых упражнений. Прогресс тоже начнётся заново: день 1, серия дней обнулится. Продолжить?")
+        ConfirmDialog(
+            title = "Сбросить статистику?",
+            text = "Изменение программы сбросит всю статистику тренировок и максимумы удалённых упражнений. Прогресс тоже начнётся заново: день 1, серия дней обнулится. Продолжить?",
+            confirmLabel = "Продолжить",
+            onConfirm = {
+                pendingAction = null
+                action?.invoke()
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    pendingAction = null
-                    action?.invoke()
-                }) {
-                    Text("Продолжить")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingAction = null }) { Text("Отмена") }
-            }
+            onDismiss = { pendingAction = null }
         )
     }
 
@@ -435,71 +364,145 @@ fun ProgramEditorScreen(
     }
 
     if (showImport) {
-        AlertDialog(
-            onDismissRequest = { showImport = false },
-            title = { Text("Программа из JSON") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "Вставьте JSON: {\"week\":[…]} — недельный шаблон, " +
-                            "{\"days\":[…]} или просто […] — готовая программа на n дней " +
-                            "(от ИИ, тренера и т.п.).",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    OutlinedTextField(
-                        value = importText,
-                        onValueChange = {
-                            importText = it
-                            importError = null
-                        },
-                        label = { Text("JSON") },
-                        minLines = 8,
-                        maxLines = 12,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    if (importError != null) {
-                        Text(
-                            text = importError!!,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                }
+        JsonImportDialog(
+            title = "Программа из JSON",
+            description = "Вставьте JSON: {\"week\":[…]} — недельный шаблон, " +
+                "{\"days\":[…]} или просто […] — готовая программа на n дней " +
+                "(от ИИ, тренера и т.п.).",
+            onImport = { json ->
+                // Разбор тяжёлого JSON (программа — до сотен килобайт) не на main
+                // thread; диалог на это время блокирует кнопку («Загрузка…»)
+                withContext(Dispatchers.IO) {
+                    runCatching { repository.importProgram(json) }
+                }.fold(
+                    onSuccess = {
+                        showImport = false
+                        onBack()
+                        null
+                    },
+                    onFailure = { e -> e.message ?: "Не удалось разобрать JSON" }
+                )
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    runCatching { repository.importProgram(importText) }
-                        .onSuccess {
-                            showImport = false
-                            onBack()
-                        }
-                        .onFailure { e ->
-                            importError = e.message ?: "Не удалось разобрать JSON"
-                        }
-                }) {
-                    Text("Загрузить")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showImport = false }) { Text("Отмена") }
-            }
+            onDismiss = { showImport = false }
         )
     }
 }
 
-/** Пусто → 1.0; иначе число > 0 (запятая или точка как разделитель). */
-private fun parseProgression(text: String): Double? {
-    val trimmed = text.trim().replace(',', '.')
-    if (trimmed.isEmpty()) return 1.0
-    val value = trimmed.toDoubleOrNull() ?: return null
-    return value.takeIf { it > 0.0 && it <= 10.0 }
+/** Карточка дня недели: чип «Отдых» и поля упражнения/подходов для тренировочного дня. */
+@Composable
+private fun ProgramDayCard(
+    name: String,
+    day: CardDay,
+    onRestToggle: () -> Unit,
+    onTitleChange: (String) -> Unit,
+    onSetsChange: (String) -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f)
+                )
+                FilterChip(
+                    selected = day.isRest,
+                    onClick = onRestToggle,
+                    label = { Text("Отдых") }
+                )
+            }
+            if (!day.isRest) {
+                OutlinedTextField(
+                    value = day.title,
+                    onValueChange = onTitleChange,
+                    label = { Text("Упражнение (например: Пресс, Бег)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = day.setsText,
+                    onValueChange = onSetsChange,
+                    label = { Text("Подходы через запятую") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+    }
 }
 
-/** Пусто → 0 (без аддитивного роста); иначе целое от 0 до максимального числа подходов. */
-private fun parseWeeklyAdd(text: String): Int? {
-    val trimmed = text.trim()
-    if (trimmed.isEmpty()) return 0
-    val value = trimmed.toIntOrNull() ?: return null
-    return value.takeIf { it in 0..MAX_WORKOUT_REPS }
+/** Карточка «Усложнение от недели к неделе»: коэффициент и прибавка повторов. */
+@Composable
+private fun ProgressionCard(
+    progressionInput: PrefilledInput,
+    weeklyAddInput: PrefilledInput,
+    onInputChanged: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "Усложнение от недели к неделе",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            OutlinedTextField(
+                value = progressionInput.value,
+                onValueChange = { newValue ->
+                    progressionInput.onChange(newValue) { s ->
+                        s.filter { ch -> ch.isDigit() || ch == ',' || ch == '.' }
+                    }
+                    onInputChanged()
+                },
+                label = { Text("Коэффициент (например: 1.05)") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().onFocusEvent { progressionInput.onFocus(it.isFocused) }
+            )
+            Text(
+                text = "Объём каждой недели умножается на коэффициент: 1.05 → неделя 2 = +5%, " +
+                    "неделя 3 = +10%. Пусто или 1.0 — без роста.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            OutlinedTextField(
+                value = weeklyAddInput.value,
+                onValueChange = { newValue ->
+                    weeklyAddInput.onChange(newValue) { s -> s.filter { ch -> ch.isDigit() } }
+                    onInputChanged()
+                },
+                label = { Text("Повторов к сумме дня каждую неделю (например: 1)") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().onFocusEvent { weeklyAddInput.onFocus(it.isFocused) }
+            )
+            Text(
+                text = "Прибавка к сумме всех подходов тренировочного дня со второй недели: " +
+                    "+1 → неделя 2 [7, 6, 5] → [8, 6, 5], неделя 3 → [8, 7, 5]. " +
+                    "Прибавка раскладывается по подходам поровну по кругу. Пусто или 0 — без роста.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
 }
