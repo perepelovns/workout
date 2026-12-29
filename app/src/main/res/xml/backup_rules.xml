@@ -5,9 +5,17 @@
    Note: This file is ignored for devices older than API 31
    See https://developer.android.com/about/versions/12/backup-restore
 -->
+<!-- Правила автобэкапа (Android 6–11; на 12+ действует data_extraction_rules.xml).
+     Бэкапится всё приложение, кроме:
+     1) фотографий профиля (custom_avatar.jpg и каталог avatars/) — личные фото
+        не должны уезжать в облако без явного решения пользователя;
+     2) служебных статей планировщика reminder_scheduler (коды поставленных
+        будильников) — это машинальное состояние, после восстановления оно
+        актуализируется перепланированием, а не копией.
+     Данные тренировок и настройки профиля (push_pull_tracker) бэкапятся —
+     восстановление пользователя не ломается. -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <exclude domain="file" path="custom_avatar.jpg" />
+    <exclude domain="file" path="avatars/" />
+    <exclude domain="sharedpref" path="reminder_scheduler.xml" />
 </full-backup-content>

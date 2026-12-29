@@ -2,10 +2,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Уведомления: запрос рантайм-разрешения в ProfileScreen (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Вибросигнал таймера отдыха (RestTimerSignal) -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Точные будильники напоминаний: SCHEDULE_EXACT_ALARM для Android 12,
+         USE_EXACT_ALARM для Android 13+; ReminderScheduler откатывается на set() -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Перепланирование будильников после перезагрузки (BootReceiver) -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
@@ -17,11 +22,15 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Example">
+        <!-- Launcher-активность: exported=true обязателен для точки входа из лаунчера.
+             Данные не принимает, вложенные интенты не оборачивает. -->
+        <!-- adjustResize: окно сжимается при открытой клавиатуре (edge-to-edge, targetSdk 36) -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
-            android:theme="@style/Theme.Example">
+            android:theme="@style/Theme.Example"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -29,10 +38,15 @@
             </intent-filter>
         </activity>
 
+        <!-- Вызывается только системным AlarmManager через PendingIntent самого приложения,
+             поэтому закрыт для внешних приложений. -->
         <receiver
             android:name=".notify.ReminderReceiver"
             android:exported="false" />
 
+        <!-- BOOT_COMPLETED — защищённый системный бродкаст: exported=true обязателен,
+             подделать отправителя внешним приложением нельзя (Protected Broadcast).
+             onReceive дополнительно фильтрует по action. -->
         <receiver
             android:name=".notify.BootReceiver"
             android:exported="true">

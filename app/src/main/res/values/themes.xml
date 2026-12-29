@@ -2,11 +2,9 @@
 <resources>
 
     <style name="Theme.Example" parent="android:Theme.Material.Light.NoActionBar">
-        <!-- Стартовый экран до первого кадра; MainActivity снимает его после отрисовки -->
+        <!-- Стартовый экран до первого кадра; MainActivity снимает его после отрисовки.
+             Атрибуты системного сплэш-экрана Android 12+ вынесены в values-v31:
+             на minSdk 30 lint требовал квалификатор версии вместо игнора атрибутов -->
         <item name="android:windowBackground">@drawable/splash</item>
-        <!-- Android 12+: системный стартовый экран с той же иконкой на чёрном;
-             на более старых версиях эти атрибуты игнорируются -->
-        <item name="android:windowSplashScreenBackground">@android:color/black</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
     </style>
 </resources>
