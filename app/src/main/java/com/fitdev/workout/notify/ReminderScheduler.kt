@@ -6,7 +6,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import com.fitdev.workout.data.TrackerRepository
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -95,10 +94,10 @@ object ReminderScheduler {
             action = ReminderReceiver.ACTION_REMIND
             putExtra(ReminderReceiver.EXTRA_CODE, code)
         }
-        var flags = PendingIntent.FLAG_UPDATE_CURRENT
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            flags = flags or PendingIntent.FLAG_IMMUTABLE
-        }
+        // Intent явный (наш ReminderReceiver), а флаги неизменяемы: AlarmManager и
+        // receivers не могут подменить content(intent). FLAG_IMMUTABLE есть с API 23,
+        // minSdk проекта 30 — проверка версии не нужна.
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         return PendingIntent.getBroadcast(context, code, intent, flags)
     }
 }

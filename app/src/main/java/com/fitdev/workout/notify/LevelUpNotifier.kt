@@ -16,6 +16,9 @@ object LevelUpNotifier {
     private const val NOTIFICATION_ID = 100
 
     fun notify(context: Context, newLevel: Int) {
+        // Без разрешения/включённых уведомлений пост не пройдёт (а на Android 13+
+        // без POST_NOTIFICATIONS может бросить SecurityException) — тихо выходим.
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return
         val manager = context.getSystemService(NotificationManager::class.java)
         val channel = NotificationChannel(
             CHANNEL_ID,
@@ -41,6 +44,13 @@ object LevelUpNotifier {
             .setContentIntent(openApp)
             .setAutoCancel(true)
             .build()
-        NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+        // Проверка areNotificationsEnabled выше не спасает от гонки: разрешение
+        // могут отозвать между проверкой и постом — notify бросит SecurityException,
+        // а уведомление не должно ронять вызывающий код
+        try {
+            NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+        } catch (_: SecurityException) {
+            // Разрешение отозвано — пропускаем уведомление
+        }
     }
 }
