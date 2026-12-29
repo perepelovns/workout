@@ -123,7 +123,7 @@ const val MAX_EXERCISE_TITLE = 60
 const val MAX_PROGRAM_DAYS = 1000
 
 /** Ключ упражнения: буквы (латиница/кириллица), цифры, точка, дефис и подчёркивание. */
-private val EXERCISE_KEY_REGEX = Regex("[\\p{L}\\p{N}_.\\-]{1,40}")
+internal val EXERCISE_KEY_REGEX = Regex("[\\p{L}\\p{N}_.\\-]{1,40}")
 
 /**
  * Парсит недельный цикл из program.json:
