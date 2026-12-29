@@ -1,7 +1,6 @@
 package com.fitdev.workout.ui
 
 import android.app.Activity
-import android.content.ClipData
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
@@ -55,14 +54,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.ClipEntry
-import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
@@ -209,7 +206,14 @@ fun WorkoutScreen(
                 ),
                 modifier = Modifier.fillMaxSize()
             ) {
-                items(sets.size) { index ->
+                // Число подходов фиксировано на время жизни экрана (порядок не меняется,
+                // вставок и удалений нет), поэтому индекс — стабильный bundle-saveable ключ;
+                // contentType позволяет переиспользовать однообразные карточки при скролле
+                items(
+                    count = sets.size,
+                    key = { it },
+                    contentType = { "setCard" }
+                ) { index ->
                     val status = when {
                         index < centeredIndex -> SetStatus.DONE
                         index == centeredIndex -> SetStatus.CURRENT
@@ -299,19 +303,18 @@ fun WorkoutScreen(
     }
 
     if (showCountDialog) {
-        var countText by remember {
-            // Текущее значение подхода (факт или план), а не исходный план
-            mutableStateOf(actuals[centeredIndex].toString())
-        }
+        // Текущее значение подхода (факт или план), а не исходный план
+        val countInput = rememberPrefilledInput(actuals[centeredIndex].toString())
         AlertDialog(
             onDismissRequest = { showCountDialog = false },
             title = { Text("Сколько получилось?") },
             text = {
                 OutlinedTextField(
-                    value = countText,
-                    onValueChange = { input ->
-                        countText = input.filter { ch -> ch.isDigit() }.take(3)
+                    value = countInput.value,
+                    onValueChange = { newValue ->
+                        countInput.onChange(newValue) { s -> s.filter { ch -> ch.isDigit() }.take(3) }
                     },
+                    modifier = Modifier.onFocusEvent { countInput.onFocus(it.isFocused) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     label = { Text("Повторов") }
@@ -319,7 +322,7 @@ fun WorkoutScreen(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    val value = countText.toIntOrNull()
+                    val value = countInput.text.toIntOrNull()
                     if (value != null && value > 0) {
                         actuals[centeredIndex] = value
                         showCountDialog = false
@@ -434,99 +437,6 @@ private fun FinishedContent(onComplete: () -> Unit) {
         delay(1500)
         onComplete()
     }
-}
-
-internal fun pluralReps(n: Int): String {
-    val mod100 = n % 100
-    val mod10 = n % 10
-    return when {
-        mod100 in 11..14 -> "повторов"
-        mod10 == 1 -> "повтор"
-        mod10 in 2..4 -> "повтора"
-        else -> "повторов"
-    }
-}
-
-/** Подсказка внутри поля ввода: тонкий полупрозрачно-серый текст-пример, общий для всех инпутбоксов. */
-@Composable
-internal fun InputPlaceholder(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyLarge,
-        fontWeight = FontWeight.Light,
-        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-    )
-}
-
-/**
- * Фильтр дробного ввода (вес и т.п.): только цифры и один разделитель —
- * запятая или точка (запятая становится точкой), максимум 6 символов.
- */
-internal fun sanitizeDecimalInput(raw: String): String = raw
-    .filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }
-    .replace(',', '.')
-    .let { s ->
-        val dot = s.indexOf('.')
-        if (dot < 0) s else s.substring(0, dot + 1) + s.substring(dot + 1).replace(".", "")
-    }
-    .take(6)
-
-/**
- * Универсальный диалог «выгрузка в буфер»: пояснение, read-only поле,
- * кнопка «Копировать» и отметка «✓ Скопировано в буфер».
- */
-@Composable
-internal fun CopyExportDialog(
-    title: String,
-    content: String,
-    description: String,
-    onDismiss: () -> Unit,
-) {
-    val clipboard = LocalClipboard.current
-    val scope = rememberCoroutineScope()
-    var copied by remember { mutableStateOf(false) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                OutlinedTextField(
-                    value = content,
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text("JSON") },
-                    minLines = 10,
-                    maxLines = 14,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                if (copied) {
-                    Text(
-                        text = "✓ Скопировано в буфер",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                scope.launch {
-                    clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("export", content)))
-                }
-                copied = true
-            }) {
-                Text("Копировать")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Закрыть") }
-        }
-    )
 }
 
 @Preview(showBackground = true)

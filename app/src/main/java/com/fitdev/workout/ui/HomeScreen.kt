@@ -1,8 +1,6 @@
 package com.fitdev.workout.ui
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,33 +11,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -50,43 +36,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.fitdev.workout.data.ExerciseDef
 import com.fitdev.workout.data.ProgramDay
 import com.fitdev.workout.ui.theme.ExampleTheme
 import kotlin.math.abs
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
-private val CardItemHeight = 190.dp
-
-/** Кружков подходов в одном ряду карточки; при переполнении ряды делятся поровну. */
-private const val CHIPS_PER_ROW = 5
-
-/** Высота одного дополнительного ряда кружков: сам кружок 40.dp + зазор 6.dp. */
-private val ChipRowHeight = 46.dp
-
-/**
- * Разбивка подходов на ряды: до [CHIPS_PER_ROW] в ряду, ряды поровну
- * (6 → 3+3, 7 → 4+3, 9 → 5+4, 20 → 4 ряда по 5). До лимита — один ряд.
- */
-private fun chunkSets(sets: List<Int>): List<List<Int>> {
-    if (sets.size <= CHIPS_PER_ROW) return listOf(sets)
-    val rows = (sets.size + CHIPS_PER_ROW - 1) / CHIPS_PER_ROW
-    val base = sets.size / rows
-    val extra = sets.size % rows
-    var start = 0
-    return (0 until rows).map { row ->
-        val size = base + if (row < extra) 1 else 0
-        sets.subList(start, start + size).also { start += size }
-    }
-}
 
 /** Через сколько миллисекунд поздравление LVL UP исчезает само. */
 private const val LVLUP_AUTO_DISMISS_MS = 10_000L
@@ -140,7 +98,6 @@ fun HomeScreen(
     var doneDay by remember { mutableStateOf<Int?>(null) }
     // Ввод произвольного числа повторений (предзаполнен планом карточки)
     var repsInputDay by remember { mutableStateOf<Int?>(null) }
-    var repsInputText by remember { mutableStateOf("") }
     // Сообщение об результате: (пропуск?, текст) — зелёный успех или крестик пропуска
     var resultBanner by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
 
@@ -318,8 +275,16 @@ fun HomeScreen(
                     ),
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    // key по номеру дня: 365 элементов не должны терять identity при скролле
-                    items(count = days.size, key = { days[it].dayNumber }) { index ->
+                    // key по номеру дня: 365 элементов не должны терять identity при скролле;
+                    // contentType различает карточки тренировки и отдыха — при скролле
+                    // переиспользуются слоты одного визуального типа
+                    items(
+                        count = days.size,
+                        key = { days[it].dayNumber },
+                        contentType = { index ->
+                            if (days[index] is ProgramDay.Workout) "workout" else "rest"
+                        }
+                    ) { index ->
                         val day = days[index]
                         val isCentered = day.dayNumber - 1 == centeredPosition
                         val isToday = isDayToday(day.dayNumber)
@@ -431,26 +396,16 @@ fun HomeScreen(
     }
 
     if (showRestDialog) {
-        AlertDialog(
-            onDismissRequest = { showRestDialog = false },
-            title = { Text("Сегодня отдых") },
-            text = { Text("Как отметить этот день?") },
-            confirmButton = {
-                TextButton(onClick = {
-                    showRestDialog = false
-                    onRestedDay()
-                }) {
-                    Text("Отдохнул")
-                }
+        RestDayChoiceDialog(
+            onRested = {
+                showRestDialog = false
+                onRestedDay()
             },
-            dismissButton = {
-                TextButton(onClick = {
-                    showRestDialog = false
-                    onAdhocWorkout()
-                }) {
-                    Text("Тренил")
-                }
-            }
+            onAdhocWorkout = {
+                showRestDialog = false
+                onAdhocWorkout()
+            },
+            onDismiss = { showRestDialog = false }
         )
     }
 
@@ -458,55 +413,21 @@ fun HomeScreen(
     actionDay?.let { dayNumber ->
         val day = days.getOrNull(dayNumber - 1)
         if (day is ProgramDay.Workout) {
-            AlertDialog(
-                onDismissRequest = { actionDay = null },
-                title = { Text("День $dayNumber · ${day.exercise.title}") },
-                text = {
-                    Column(
-                        modifier = Modifier.padding(top = 4.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        // Только план дня, без обвязки: размер меньше заголовка диалога
-                        Text(
-                            text = "${day.sets.size} ${pluralSets(day.sets.size)} · " +
-                                "${day.totalReps} ${pluralReps(day.totalReps)}",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Button(
-                            onClick = {
-                                actionDay = null
-                                onStart()
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("Старт")
-                        }
-                        Button(
-                            onClick = {
-                                actionDay = null
-                                doneDay = dayNumber
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("Выполнил")
-                        }
-                        TextButton(
-                            onClick = {
-                                actionDay = null
-                                markDaySkipped(dayNumber)
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = "Пропустить день (✗)",
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
-                    }
+            DayActionDialog(
+                day = day,
+                onStart = {
+                    actionDay = null
+                    onStart()
                 },
-                confirmButton = {},
-                dismissButton = {}
+                onDone = {
+                    actionDay = null
+                    doneDay = dayNumber
+                },
+                onSkip = {
+                    actionDay = null
+                    markDaySkipped(dayNumber)
+                },
+                onDismiss = { actionDay = null }
             )
         }
     }
@@ -515,33 +436,17 @@ fun HomeScreen(
     doneDay?.let { dayNumber ->
         val day = days.getOrNull(dayNumber - 1)
         if (day is ProgramDay.Workout) {
-            AlertDialog(
-                onDismissRequest = { doneDay = null },
-                title = { Text("Тренировка выполнена") },
-                text = {
-                    Text(
-                        text = "Сколько повторений получилось? " +
-                            "По карточке — ${day.totalReps} ${pluralReps(day.totalReps)}.",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+            WorkoutDoneConfirmDialog(
+                day = day,
+                onAsPlanned = {
+                    markWorkoutDone(day, day.totalReps)
+                    doneDay = null
                 },
-                confirmButton = {
-                    TextButton(onClick = {
-                        markWorkoutDone(day, day.totalReps)
-                        doneDay = null
-                    }) {
-                        Text("Как в карточке")
-                    }
+                onCustom = {
+                    doneDay = null
+                    repsInputDay = dayNumber
                 },
-                dismissButton = {
-                    TextButton(onClick = {
-                        doneDay = null
-                        repsInputText = day.totalReps.toString()
-                        repsInputDay = dayNumber
-                    }) {
-                        Text("Другое число")
-                    }
-                }
+                onDismiss = { doneDay = null }
             )
         }
     }
@@ -550,34 +455,13 @@ fun HomeScreen(
     repsInputDay?.let { dayNumber ->
         val day = days.getOrNull(dayNumber - 1)
         if (day is ProgramDay.Workout) {
-            AlertDialog(
-                onDismissRequest = { repsInputDay = null },
-                title = { Text("Сколько получилось?") },
-                text = {
-                    OutlinedTextField(
-                        value = repsInputText,
-                        onValueChange = { input ->
-                            repsInputText = input.filter { ch -> ch.isDigit() }.take(3)
-                        },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        label = { Text("Повторов (план: ${day.totalReps})") }
-                    )
+            RepsInputDialog(
+                plannedReps = day.totalReps,
+                onConfirm = { value ->
+                    markWorkoutDone(day, value)
+                    repsInputDay = null
                 },
-                confirmButton = {
-                    TextButton(onClick = {
-                        val value = repsInputText.toIntOrNull()
-                        if (value != null && value > 0) {
-                            markWorkoutDone(day, value)
-                            repsInputDay = null
-                        }
-                    }) {
-                        Text("Засчитать")
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { repsInputDay = null }) { Text("Отмена") }
-                }
+                onDismiss = { repsInputDay = null }
             )
         }
     }
@@ -594,365 +478,6 @@ fun HomeScreen(
                 dataReload++
             }
         )
-    }
-}
-
-/** Диалог «Тренил?» по неотмеченным прошедшим тренировкам; один день — вопрос, много — список. */
-@Composable
-private fun PendingWorkoutDialog(
-    pendingDays: List<Int>,
-    days: List<ProgramDay>,
-    dateForDay: (Int) -> java.time.LocalDate,
-    onResolve: (Int, Boolean) -> Unit,
-) {
-    val single = pendingDays.size == 1
-    AlertDialog(
-        onDismissRequest = { /* закрыть нельзя — нужно ответить */ },
-        title = {
-            Text(if (single) "Тренил?" else "Тренировал?")
-        },
-        text = {
-            Column(
-                modifier = if (single) Modifier else Modifier
-                    .heightIn(max = 360.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                if (single) {
-                    val dayNumber = pendingDays.first()
-                    Text(
-                        text = "Прошёл день $dayNumber (${dateForDay(dayNumber)}) без отметки. " +
-                            "Ты выполнял тренировку?",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "Если нет — серия дней прервётся…",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    Text(
-                        text = "Эти дни прошли без отметок. Отметь каждый:",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    pendingDays.forEach { dayNumber ->
-                        val day = days.getOrNull(dayNumber - 1)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = dateForDay(dayNumber).toString(),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = if (day is ProgramDay.Workout) {
-                                        "День $dayNumber · ${day.exercise.title}"
-                                    } else {
-                                        "День $dayNumber"
-                                    },
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Medium
-                                )
-                            }
-                            TextButton(onClick = { onResolve(dayNumber, true) }) {
-                                Text("Тренил")
-                            }
-                            TextButton(onClick = { onResolve(dayNumber, false) }) {
-                                Text("Нет")
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            if (single) {
-                TextButton(onClick = { onResolve(pendingDays.first(), true) }) {
-                    Text("Тренил")
-                }
-            }
-        },
-        dismissButton = {
-            if (single) {
-                TextButton(onClick = { onResolve(pendingDays.first(), false) }) {
-                    Text("Нет")
-                }
-            }
-        }
-    )
-}
-
-@Composable
-private fun LevelBadge(level: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-        ) {
-            Text(
-                text = "Уровень $level",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
-            )
-        }
-    }
-}
-
-/** Кликабельная иконка текущего режима темы. */
-@Composable
-private fun ThemeIcon(
-    icon: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-        ) {
-            Text(text = icon, fontSize = 18.sp)
-        }
-    }
-}
-
-private val CARD_DATE_FORMAT: java.time.format.DateTimeFormatter =
-    java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")
-
-@Composable
-private fun DayCardItem(
-    day: ProgramDay,
-    isToday: Boolean,
-    isDone: Boolean,
-    isCentered: Boolean,
-    date: java.time.LocalDate,
-    actualReps: Map<String, Int>,
-    restAcked: Boolean,
-    skipped: Boolean = false,
-    /** Карточка кликабельна: сегодня — да, прошедшая тренировка — да, будущее и отдых — нет. */
-    enabled: Boolean = true,
-    titleFor: (String) -> String = { it },
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val scale by animateFloatAsState(
-        targetValue = if (isCentered) 1f else 0.82f,
-        label = "cardScale"
-    )
-    // Заблокированные дни (не сегодня) — более прозрачные
-    val alpha by animateFloatAsState(
-        targetValue = when {
-            !isToday -> 0.6f
-            isCentered -> 1f
-            else -> 0.55f
-        },
-        label = "cardAlpha"
-    )
-    // Ряды кружков: много подходов переносятся, карточка становится выше на каждый доп. ряд.
-    // Высота — минимум: длинная строка «Выполнено» с несколькими добавками растягивает карточку
-    val chipRows = if (day is ProgramDay.Workout) chunkSets(day.sets) else emptyList()
-    val cardHeight =
-        CardItemHeight + ChipRowHeight * (chipRows.size - 1).coerceAtLeast(0)
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = cardHeight),
-        contentAlignment = Alignment.Center
-    ) {
-        Card(
-            onClick = onClick,
-            enabled = enabled,
-            modifier = Modifier
-                .fillMaxWidth()
-                .scale(scale)
-                .alpha(alpha),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = if (day is ProgramDay.Rest) {
-                    MaterialTheme.colorScheme.surfaceVariant
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerHigh
-                }
-            ),
-            elevation = CardDefaults.cardElevation(
-                defaultElevation = if (isCentered) 6.dp else 0.dp
-            ),
-            border = if (isToday) {
-                BorderStroke(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
-            } else {
-                null
-            }
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 14.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    // Дата дня
-                    Text(
-                        text = date.format(CARD_DATE_FORMAT),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    when (day) {
-                        is ProgramDay.Workout ->
-                            WorkoutCardContent(
-                                day, isDone, actualReps, skipped, titleFor, chipRows
-                            )
-                        is ProgramDay.Rest -> RestCardContent(day, restAcked)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun WorkoutCardContent(
-    day: ProgramDay.Workout,
-    isDone: Boolean,
-    actualReps: Map<String, Int>,
-    skipped: Boolean = false,
-    titleFor: (String) -> String = { it },
-    chipRows: List<List<Int>> = listOf(day.sets),
-) {
-    // Плановое упражнение отдельно от добавок: суммировать их в одно число некорректно —
-    // «30 отжиманий + 10 подтягиваний» это не «40 повторов», а две разные вещи
-    val plannedActual = actualReps[day.exercise.key] ?: 0
-    val extras = actualReps.filter { it.key != day.exercise.key && it.value > 0 }
-    val hasExtraWorkout = extras.isNotEmpty() || plannedActual > day.totalReps
-
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = "День ${day.dayNumber}",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = day.exercise.title,
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = "${day.sets.size} ${pluralSets(day.sets.size)} · ${day.totalReps} ${pluralReps(day.totalReps)}",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        // Факт с перечислением добавок: плановое упражнение и каждое дополнительное — отдельно
-        if (hasExtraWorkout) {
-            val parts = buildList {
-                if (plannedActual > 0) add("$plannedActual ${pluralReps(plannedActual)}")
-                extras.forEach { (key, reps) -> add("${titleFor(key)} $reps") }
-            }
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "Выполнено: " + parts.joinToString(" + "),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.tertiary,
-                fontWeight = FontWeight.Medium,
-                textAlign = TextAlign.Center
-            )
-        }
-
-        // День отмечен пропущенным: крестик вместо «выполнено»
-        if (skipped) {
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "✗ Пропущено",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-                fontWeight = FontWeight.Medium
-            )
-        }
-
-        Spacer(modifier = Modifier.height(if (hasExtraWorkout || skipped) 12.dp else 18.dp))
-        // Кружки — только план дня: добавки показаны строкой «Выполнено:», здесь их нет.
-        // Больше CHIPS_PER_ROW подходов — перенос на несколько поровну заполненных рядов
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            chipRows.forEach { rowSets ->
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    rowSets.forEach { reps ->
-                        SetChip(reps = reps, done = isDone)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun RestCardContent(day: ProgramDay.Rest, acked: Boolean) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = "День ${day.dayNumber}",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(text = if (acked) "✅" else "😴", fontSize = 32.sp)
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = "Отдых",
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(
-            text = if (acked) "День засчитан" else "Мышцы восстанавливаются",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun SetChip(reps: Int, done: Boolean, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier.size(40.dp),
-        shape = CircleShape,
-        color = if (done) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.tertiaryContainer
-        }
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = reps.toString(),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = if (done) {
-                    MaterialTheme.colorScheme.onPrimary
-                } else {
-                    MaterialTheme.colorScheme.onTertiaryContainer
-                }
-            )
-        }
     }
 }
 
@@ -977,16 +502,5 @@ private fun HomeScreenPreview() {
             onAdhocWorkout = {},
             onOpenProfile = {}
         )
-    }
-}
-
-internal fun pluralSets(n: Int): String {
-    val mod100 = n % 100
-    val mod10 = n % 10
-    return when {
-        mod100 in 11..14 -> "подходов"
-        mod10 == 1 -> "подход"
-        mod10 in 2..4 -> "подхода"
-        else -> "подходов"
     }
 }
